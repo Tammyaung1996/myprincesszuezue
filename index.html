@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>သမီးလေး ဇူးဇူးရဲ့ ၅ လပြည့် အမှတ်တရ ဓာတ်ပုံအယ်လ်ဘမ်</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Padauk & Noto Sans Myanmar for clean Burmese typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@300;400;500;600;700&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        myanmar: ['"Noto Sans Myanmar"', '"Padauk"', 'sans-serif'],
+                    },
+                    colors: {
+                        blush: {
+                            50: '#fff5f7',
+                            100: '#ffe4ea',
+                            200: '#fecdd8',
+                            300: '#fda4b8',
+                            400: '#fb7192',
+                            500: '#f43f6b',
+                        },
+                        cream: '#fffdf9',
+                        lavender: {
+                            50: '#faf8ff',
+                            100: '#f3eeff',
+                            200: '#e9dfff',
+                            300: '#d8c5ff',
+                        },
+                        warmgold: '#d4a359'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Noto Sans Myanmar', 'Padauk', sans-serif;
+            background: linear-gradient(135deg, #fff5f7 0%, #fffdf9 45%, #f3eeff 100%);
+            min-height: 100vh;
+            color: #4a3f45;
+            overflow-x: hidden;
+        }
+
+        /* Floating Bubbles / Sparkles for Preloader */
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0.6); opacity: 0; }
+            20% { opacity: 0.7; }
+            80% { opacity: 0.7; }
+            100% { transform: translateY(-20vh) scale(1.2); opacity: 0; }
+        }
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes pulse-gentle {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .animate-pulse-gentle {
+            animation: pulse-gentle 2.5s ease-in-out infinite;
+        }
+
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            40% { transform: scale(1.45); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+        .heart-pop {
+            animation: heartPop 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in-card {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        /* Polaroid Card Styling */
+        .polaroid-card {
+            background: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(244, 63, 107, 0.08), 0 8px 10px -6px rgba(139, 92, 246, 0.06);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .polaroid-card:hover {
+            transform: translateY(-6px) rotate(0.5deg);
+            box-shadow: 0 20px 30px -10px rgba(244, 63, 107, 0.16), 0 10px 15px -5px rgba(139, 92, 246, 0.12);
+        }
+
+        /* Cozy Paper Letter Texture */
+        .paper-letter {
+            background-color: #fffdf7;
+            background-image: linear-gradient(to bottom, transparent 95%, rgba(212, 163, 89, 0.12) 95%);
+            background-size: 100% 2.1rem;
+            box-shadow: 0 12px 35px rgba(212, 163, 89, 0.12), inset 0 0 0 1px rgba(212, 163, 89, 0.2);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #fff5f7; }
+        ::-webkit-scrollbar-thumb { background: #fda4b8; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #fb7192; }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 60;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blush-200 selection:text-blush-500">
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Toast Notification Box (Replaces alert) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] hidden transition-all duration-300">
+        <div class="bg-gray-800/90 backdrop-blur-md text-white px-5 py-3 rounded-full shadow-xl text-sm font-medium flex items-center gap-2 border border-white/10">
+            <span id="toast-icon">✨</span>
+            <span id="toast-msg"></span>
+        </div>
+    </div>
+
+    <!-- 1. PRE-LOADING SCREEN (5 Seconds) -->
+    <div id="preloader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-blush-100 via-cream to-lavender-200 p-6 text-center transition-opacity duration-700">
+        <div id="bubble-container" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+        
+        <div class="relative z-10 max-w-md w-full bg-white/75 backdrop-blur-md p-8 rounded-3xl shadow-2xl border border-white">
+            <div class="text-6xl mb-4 animate-pulse-gentle select-none">👶💖✨</div>
+            <h1 class="text-xl sm:text-2xl font-bold text-blush-500 leading-relaxed mb-3">
+                သမီးလေး ဇူးဇူး
+            </h1>
+            <p class="text-base sm:text-lg text-gray-700 leading-relaxed font-medium mb-6">
+                သမီးလေး ဇူးဇူး ၅ လပြည့် မွေးနေ့အတွက် ဖေဖေ့ရဲ့ အမှတ်တရ ဓာတ်ပုံအယ်လ်ဘမ်လေးပါ ❤️
+            </p>
+            
+            <!-- Progress Bar -->
+            <div class="w-full h-2.5 bg-blush-100 rounded-full overflow-hidden mb-5">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-blush-400 via-pink-400 to-warmgold rounded-full transition-all duration-100 ease-linear" style="width: 0%;"></div>
+            </div>
+
+            <button id="skip-btn" class="px-6 py-2.5 rounded-full bg-white text-blush-500 border border-blush-200 shadow-sm hover:bg-blush-50 active:scale-95 transition text-sm font-medium">
+                ကျော်သွားမည် ➔
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="app" class="opacity-0 transition-opacity duration-700 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+        <!-- 8. Floating Audio Toggle Button -->
+        <button id="music-toggle" title="အိပ်မွေ့ချတေးသံ ဖွင့်/ပိတ်" class="fixed top-4 right-4 z-40 flex items-center gap-2 bg-white/90 backdrop-blur-md border border-blush-200 text-blush-500 px-3.5 py-2.5 rounded-full shadow-lg hover:bg-blush-50 active:scale-95 transition text-xs sm:text-sm font-medium">
+            <span id="music-icon" class="text-base">🔇</span>
+            <span id="music-label" class="hidden sm:inline">တေးသံ ပိတ်ထားသည်</span>
+        </button>
+
+        <!-- 3. HEADER & MILESTONE COUNTER -->
+        <header class="text-center mb-10 pt-4 sm:pt-2">
+            <div class="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm px-4 py-1.5 rounded-full border border-warmgold/30 shadow-sm mb-4">
+                <span class="text-amber-500 text-sm">👑</span>
+                <span class="text-xs sm:text-sm font-semibold text-warmgold">၅ လပြည့် မွေးနေ့လေး</span>
+                <span class="text-pink-400 text-sm">🎀</span>
+            </div>
+
+            <h1 class="text-2xl sm:text-4xl lg:text-5xl font-bold text-blush-500 tracking-wide mb-3 leading-snug">
+                ဇူးဇူးလေးရဲ့ ၅ လပြည့် အမှတ်တရ အယ်လ်ဘမ်
+            </h1>
+            <p class="text-base sm:text-lg text-gray-600 mb-6 font-medium">
+                ဖေဖေ့ရဲ့ ချစ်ခြင်းမေတ္တာများဖြင့်...
+            </p>
+
+            <!-- Action & Counter Pills -->
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button id="confetti-btn" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-blush-400 to-pink-500 text-white font-semibold shadow-md shadow-blush-200 hover:shadow-lg hover:brightness-105 active:scale-95 transition flex items-center gap-2 text-sm sm:text-base">
+                    <span>မွေးနေ့ပျော်ရွှင်ပါစေ 🎊</span>
+                </button>
+
+                <div class="px-4 py-2.5 rounded-full bg-white border border-blush-100 shadow-sm text-sm sm:text-base font-semibold text-gray-700 flex items-center gap-2">
+                    <span class="text-blush-500 text-lg">❤️</span>
+                    <span>စုစုပေါင်း အသည်း: <span id="total-hearts" class="text-blush-500">0</span></span>
+                </div>
+
+                <button id="open-add-modal-btn" class="px-5 py-2.5 rounded-full bg-lavender-100 hover:bg-lavender-200 text-purple-700 border border-purple-200 font-semibold shadow-sm active:scale-95 transition flex items-center gap-2 text-sm sm:text-base">
+                    <span>➕ ဓာတ်ပုံအသစ်ထည့်မည်</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 4. CATEGORY FILTER TABS -->
+        <nav class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-8" aria-label="လအလိုက် ရွေးချယ်ရန်">
+            <button data-filter="all" class="filter-tab active px-4 py-2 rounded-full text-sm font-medium transition shadow-sm bg-blush-500 text-white">အားလုံး</button>
+            <button data-filter="1" class="filter-tab px-4 py-2 rounded-full text-sm font-medium transition shadow-sm bg-white text-gray-600 hover:bg-blush-50 border border-blush-100">၁ လသား</button>
+            <button data-filter="2" class="filter-tab px-4 py-2 rounded-full text-sm font-medium transition shadow-sm bg-white text-gray-600 hover:bg-blush-50 border border-blush-100">၂ လသား</button>
+            <button data-filter="3" class="filter-tab px-4 py-2 rounded-full text-sm font-medium transition shadow-sm bg-white text-gray-600 hover:bg-blush-50 border border-blush-100">၃ လသား</button>
+            <button data-filter="4" class="filter-tab px-4 py-2 rounded-full text-sm font-medium transition shadow-sm bg-white text-gray-600 hover:bg-blush-50 border border-blush-100">၄ လသား</button>
+            <button data-filter="5" class="filter-tab px-4 py-2 rounded-full text-sm font-medium transition shadow-sm bg-white text-gray-600 hover:bg-blush-50 border border-blush-100">၅ လသား</button>
+        </nav>
+
+        <!-- 5. INTERACTIVE PHOTO GALLERY -->
+        <main>
+            <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mb-14">
+                <!-- Gallery cards rendered dynamically by JS -->
+            </div>
+
+            <!-- Empty state when no photos in category -->
+            <div id="empty-state" class="hidden text-center py-14 bg-white/60 rounded-3xl border border-dashed border-blush-200 mb-14">
+                <div class="text-5xl mb-3">📷</div>
+                <p class="text-gray-600 font-medium mb-4">ဒီလအတွက် ဓာတ်ပုံလေးတွေ မရှိသေးပါဘူး။ ဖေဖေ ဓာတ်ပုံအသစ် ထည့်ပေးပါဦးနော်။</p>
+                <button onclick="openAddModal()" class="px-5 py-2 rounded-full bg-blush-500 text-white text-sm font-medium hover:bg-blush-400 transition">ဓာတ်ပုံထည့်မည်</button>
+            </div>
+        </main>
+
+        <!-- 7. DAD'S SPECIAL 5-MONTH LETTER SECTION -->
+        <section class="max-w-3xl mx-auto mb-14">
+            <div class="paper-letter rounded-3xl p-6 sm:p-10 relative border border-amber-200/60">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5 border-b border-amber-200/50 pb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-2xl">💌</span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-amber-800">ဖေဖေ့ရင်ထဲက စာလေး (Updated အမှတ်တရစာ)</h2>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="edit-letter-btn" class="px-3.5 py-1.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs sm:text-sm font-medium transition">
+                            ✏️ ပြင်ဆင်မည်
+                        </button>
+                        <button id="save-letter-btn" class="hidden px-4 py-1.5 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-medium transition shadow-sm">
+                            💾 သိမ်းဆည်းမည်
+                        </button>
+                        <button id="cancel-letter-btn" class="hidden px-3.5 py-1.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs sm:text-sm font-medium transition">
+                            ပယ်ဖျက်
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Read-only View -->
+                <h3 class="text-base sm:text-lg font-bold text-amber-900 mb-3">သမီးလေး ဇူးဇူးဆီသို့ (၅ လပြည့် အမှတ်တရ)</h3>
+                <div id="letter-view" class="text-gray-700 text-sm sm:text-base leading-[2.1rem] whitespace-pre-line font-normal"></div>
+
+                <!-- Editable Textarea View -->
+                <textarea id="letter-textarea" rows="8" class="hidden w-full bg-white/80 border border-amber-300 rounded-2xl p-4 text-gray-800 text-sm sm:text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-400" placeholder="သမီးလေး ဇူးဇူးဆီ ဖေဖေ ရေးချင်တဲ့ စကားလေးတွေ..."></textarea>
+
+                <div class="mt-6 text-right text-amber-700 font-semibold text-sm sm:text-base">
+                    — သမီးလေးကို အရမ်းချစ်တဲ့ ဖေဖေ ❤️
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. FOOTER -->
+        <footer class="text-center py-8 border-t border-blush-100">
+            <p class="text-base sm:text-lg font-semibold text-blush-500 mb-1">
+                သမီးလေး ဇူးဇူး အမြဲကျန်းမာပျော်ရွှင်ပါစေ ❤️ ဖေဖေ
+            </p>
+            <p class="text-xs text-gray-400">
+                ၅ လပြည့် မွေးနေ့ အမှတ်တရ ဓာတ်ပုံအယ်လ်ဘမ် • ဖေဖေ့ရဲ့ ချစ်ခြင်းမေတ္တာဖြင့် ဖန်တီးထားပါသည်
+            </p>
+        </footer>
+    </div>
+
+    <!-- ADD NEW PHOTO MODAL -->
+    <div id="add-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-blush-100 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-xl font-bold text-blush-500 flex items-center gap-2">
+                    <span>📸</span> ဓာတ်ပုံအသစ် ထည့်မည်
+                </h3>
+                <button onclick="closeAddModal()" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center transition">✕</button>
+            </div>
+
+            <form id="add-photo-form" class="space-y-4">
+                <!-- Image Upload Input -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1.5">ဓာတ်ပုံ ရွေးချယ်ရန် *</label>
+                    <label class="flex flex-col items-center justify-center w-full h-40 border-2 border-dashed border-blush-200 rounded-2xl cursor-pointer bg-blush-50/50 hover:bg-blush-50 transition overflow-hidden relative">
+                        <div id="upload-placeholder" class="flex flex-col items-center justify-center pt-5 pb-6 text-center px-4">
+                            <span class="text-3xl mb-2">🖼️</span>
+                            <p class="text-sm text-gray-600 font-medium">ဖုန်း (သို့) ကွန်ပျူတာထဲက ပုံရွေးရန် နှိပ်ပါ</p>
+                            <p class="text-xs text-gray-400 mt-1">JPG, PNG, WEBP</p>
+                        </div>
+                        <img id="upload-preview" src="" alt="Preview" class="hidden w-full h-full object-cover">
+                        <input id="photo-file-input" type="file" accept="image/*" class="hidden" required>
+                    </label>
+                </div>
+
+                <!-- Month Category -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1.5">ဘယ်လအရွယ် ပုံလေးလဲ? *</label>
+                    <select id="photo-month" class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blush-300 bg-white">
+                        <option value="1">၁ လသား</option>
+                        <option value="2">၂ လသား</option>
+                        <option value="3">၃ လသား</option>
+                        <option value="4">၄ လသား</option>
+                        <option value="5" selected>၅ လသား</option>
+                    </select>
+                </div>
+
+                <!-- Title -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1.5">ခေါင်းစဉ် *</label>
+                    <input id="photo-title" type="text" required placeholder="ဥပမာ - သမီးလေးရဲ့ ပထမဆုံး အပြုံး" class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blush-300">
+                </div>
+
+                <!-- Date -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1.5">ရက်စွဲ</label>
+                    <input id="photo-date" type="text" placeholder="ဥပမာ - ၂၀၂၆ ခုနှစ် ဒီဇင်ဘာလ" class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blush-300">
+                </div>
+
+                <!-- Caption -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1.5">ဖေဖေ့ရဲ့ အမှတ်တရ စကားလေး</label>
+                    <textarea id="photo-caption" rows="3" placeholder="ဒီပုံလေး ရိုက်တုန်းက အမှတ်တရ..." class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blush-300"></textarea>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeAddModal()" class="flex-1 py-2.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium text-sm transition">ပယ်ဖျက်မည်</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-full bg-gradient-to-r from-blush-400 to-pink-500 text-white font-semibold text-sm shadow-md hover:brightness-105 active:scale-95 transition">အယ်လ်ဘမ်ထဲ သိမ်းမည် ❤️</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6. LIGHTBOX / FULLSCREEN VIEW MODAL -->
+    <div id="lightbox" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-6">
+        <button onclick="closeLightbox()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xl transition z-10">✕</button>
+        
+        <button id="lightbox-prev" class="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center text-xl transition z-10">❮</button>
+        <button id="lightbox-next" class="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center text-xl transition z-10">❯</button>
+
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="bg-blush-50 flex items-center justify-center overflow-hidden max-h-[58vh] relative">
+                <img id="lightbox-img" src="" alt="" class="w-full h-full max-h-[58vh] object-contain">
+            </div>
+            <div class="p-5 sm:p-6 overflow-y-auto">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span id="lightbox-badge" class="px-3 py-1 rounded-full bg-blush-100 text-blush-500 text-xs font-semibold"></span>
+                    <span id="lightbox-date" class="text-xs text-gray-400"></span>
+                </div>
+                <h3 id="lightbox-title" class="text-lg sm:text-xl font-bold text-gray-800 mb-2"></h3>
+                <p id="lightbox-caption" class="text-sm sm:text-base text-gray-600 leading-relaxed"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Helper: Generate Cute SVG Placeholder Artwork (No external URLs needed) ---
+        function createPlaceholderSVG(bg1, bg2, emoji, label) {
+            const svg = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450">
+                <defs>
+                    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:${bg1};stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:${bg2};stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <rect width="600" height="450" fill="url(#g)" />
+                <circle cx="90" cy="80" r="35" fill="#ffffff" opacity="0.35"/>
+                <circle cx="520" cy="360" r="55" fill="#ffffff" opacity="0.3"/>
+                <circle cx="480" cy="95" r="20" fill="#ffffff" opacity="0.4"/>
+                <circle cx="120" cy="340" r="25" fill="#ffffff" opacity="0.3"/>
+                <text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" font-size="110">${emoji}</text>
+                <text x="50%" y="72%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-size="24" fill="#6b5b65" font-weight="600">${label}</text>
+            </svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        // --- Default 6 Milestone Photos ---
+        const DEFAULT_PHOTOS = [
+            {
+                id: 'default-1',
+                month: '1',
+                title: 'ကမ္ဘာမြေပေါ် ရောက်လာတဲ့ ပထမဆုံးနေ့လေး',
+                date: '၁ လသား အမှတ်တရ',
+                caption: 'ဖေဖေ့ဘဝထဲကို နတ်သမီးလေးလို ရောက်လာတဲ့နေ့လေးပါ။ သမီးလေးရဲ့ လက်ဖဝါးသေးသေးလေးကို ဖေဖေ ပထမဆုံး ကိုင်လိုက်ရတဲ့ အချိန်ကို ဘယ်တော့မှ မမေ့ပါဘူး။',
+                image: createPlaceholderSVG('#ffe4ea', '#fff0d6', '👶', '၁ လသား အမှတ်တရ'),
+                hearts: 12,
+                isDefault: true
+            },
+            {
+                id: 'default-2',
+                month: '2',
+                title: 'ဖေဖေ့ရဲ့ ချစ်စရာ အပြုံးပိုင်ရှင်လေး',
+                date: '၂ လသား အမှတ်တရ',
+                caption: 'ဖေဖေ ခေါ်လိုက်တိုင်း မျက်လုံးဝိုင်းဝိုင်းလေးတွေနဲ့ ကြည့်ပြီး ပြုံးပြတတ်လာတဲ့ အချိန်လေး။ သမီးလေးရဲ့ အပြုံးတစ်ချက်က ဖေဖေ့ အမောတွေ အားလုံးကို ပြေပျောက်စေပါတယ်။',
+                image: createPlaceholderSVG('#f3eeff', '#ffe4ea', '😊', '၂ လသား အမှတ်တရ'),
+                hearts: 15,
+                isDefault: true
+            },
+            {
+                id: 'default-3',
+                month: '3',
+                title: 'တီတီတာတာ စကားလေးတွေ စပြောပြီ',
+                date: '၃ လသား အမှတ်တရ',
+                caption: 'အူအာ... အူးအား... ဆိုပြီး ဖေဖေနဲ့ စကားလက်ဆုံကျနေတဲ့ သမီးလေး။ ဘာတွေ ပြောနေမှန်း မသိပေမယ့် ဖေဖေ့အတွက်တော့ ကမ္ဘာ့အချိုသာဆုံး တေးသံလေးပါ။',
+                image: createPlaceholderSVG('#fff4e6', '#fce7f3', '🧸', '၃ လသား အမှတ်တရ'),
+                hearts: 18,
+                isDefault: true
+            },
+            {
+                id: 'default-4',
+                month: '4',
+                title: 'ခေါင်းထောင်ပြီး စူးစမ်းတတ်လာပြီ',
+                date: '၄ လသား အမှတ်တရ',
+                caption: 'မှောက်လျက်နေပြီး ပတ်ဝန်းကျင်ကို စပ်စုနေတဲ့ ချစ်စရာ ဇူးဇူးလေး။ တစ်နေ့ထက်တစ်နေ့ ပိုပြီး သန်မာလာတာ ကြည့်ရင်း ဖေဖေ အရမ်းပီတိဖြစ်ရပါတယ်။',
+                image: createPlaceholderSVG('#e0f2fe', '#fce7f3', '🌈', '၄ လသား အမှတ်တရ'),
+                hearts: 20,
+                isDefault: true
+            },
+            {
+                id: 'default-5',
+                month: '5',
+                title: 'ပစ္စည်းလေးတွေ ဆုပ်ကိုင်ကစားတတ်ပြီ',
+                date: '၅ လသား အမှတ်တရ',
+                caption: 'အရောင်စုံ အရုပ်လေးတွေကို လက်သေးသေးလေးနဲ့ ဆုပ်ကိုင်ပြီး ရယ်မောနေတဲ့ သမီးလေး။ ပါးစပ်ထဲ ထည့်ကိုက်ဖို့ ကြိုးစားနေပုံလေးက အသည်းယားစရာပါ။',
+                image: createPlaceholderSVG('#fef3c7', '#f3eeff', '🎀', '၅ လသား အမှတ်တရ'),
+                hearts: 24,
+                isDefault: true
+            },
+            {
+                id: 'default-6',
+                month: '5',
+                title: '၅ လပြည့် မွေးနေ့လေး ပျော်ရွှင်ပါစေ ဇူးဇူး',
+                date: '၅ လပြည့် မွေးနေ့',
+                caption: 'သမီးလေး ဇူးဇူး ၅ လပြည့် မွေးနေ့မှာ ကျန်းမာပျော်ရွှင်ပြီး အနာဂတ်တိုင်း လှပပါစေလို့ ဖေဖေ ဆုတောင်းပေးပါတယ်။ အမြဲတမ်း ဖေဖေ့ရဲ့ ဂုဏ်ယူရတဲ့ သမီးလေးပါ။',
+                image: createPlaceholderSVG('#ffd6e0', '#fff0c4', '🎂', '၅ လပြည့် မွေးနေ့'),
+                hearts: 30,
+                isDefault: true
+            }
+        ];
+
+        const DEFAULT_LETTER = `သမီးလေးရေ...
+
+ဒီနေ့ ၅ လပြည့်သွားပြီနော်။ ဖေဖေနဲ့ မေမေဟာ အရင်က အတူတူနေထိုင်ခဲ့ကြပေမဲ့ လူကြီးနှစ်ယောက်ရဲ့ ဘဝလမ်းကြောင်းနဲ့ သဘောထားတွေ အဆင်မပြေခဲ့တဲ့အခါ အတူဆက်နေတာထက် ကိုယ့်လမ်းကိုယ် ခွဲပြီး ဖြတ်သန်းဖို့ ရွေးချယ်ခဲ့ရတယ်။ ဒါဟာ သမီးလေးကို မချစ်လို့ မဟုတ်ဘဲ လူသားနှစ်ယောက်ရဲ့ ကန့်သတ်ချက်ကြောင့် ဖြစ်ခဲ့ရတဲ့ အခြေအနေပါ။
+
+ဖေဖေ အခုလို ပိုကောင်းတဲ့ ဝင်ငွေနဲ့ ကိုယ်ပိုင်ရပ်တည်မှုဆီ ထွက်လာခဲ့တာကလည်း ကိုယ့်ခြေထောက်ပေါ်ကိုယ် ခိုင်ခိုင်မာမာ ရပ်နိုင်ဖို့၊ ပြီးတော့ သမီးလေးရဲ့ ရှေ့ရေးအတွက် အားရှိတဲ့ ဖေဖေတစ်ယောက် ဖြစ်လာဖို့ပါ။ မေမေ့ဘက်မှာလည်း မေမေ့အကြောင်းပြချက်နဲ့ မေမေ့ရုန်းကန်မှုတွေ ရှိခဲ့တာမို့ သမီးလေးအနေနဲ့ ဖေဖေ့ကိုရော မေမေ့ကိုပါ အပြစ်မမြင်ပါနဲ့နော်။
+
+နှစ်ယောက်စလုံးရဲ့ အတိတ်က အဆင်မပြေမှုတွေက သမီးလေးကို ချစ်တဲ့ မေတ္တာကိုတော့ မဖျက်ဆီးနိုင်ပါဘူး။ လိမ်လိမ်မာမာနဲ့ ကျန်းကျန်းမာမာ ကြီးပြင်းပေးပါ သမီးလေး။
+
+အမြဲတမ်း ချစ်လျက်—
+ဖေဖေ`;
+
+        // --- App State ---
+        const STORAGE_KEY_PHOTOS = 'zuzu_album_photos_v1';
+        const STORAGE_KEY_LETTER = 'zuzu_album_letter_v2';
+        let photos = [];
+        let currentFilter = 'all';
+        let filteredPhotos = [];
+        let currentLightboxIndex = 0;
+
+        // --- Load Data from localStorage ---
+        function loadData() {
+            try {
+                const savedPhotos = localStorage.getItem(STORAGE_KEY_PHOTOS);
+                photos = savedPhotos ? JSON.parse(savedPhotos) : [...DEFAULT_PHOTOS];
+            } catch (e) {
+                photos = [...DEFAULT_PHOTOS];
+            }
+
+            const savedLetter = localStorage.getItem(STORAGE_KEY_LETTER);
+            const letterText = savedLetter || DEFAULT_LETTER;
+            document.getElementById('letter-view').textContent = letterText;
+            document.getElementById('letter-textarea').value = letterText;
+        }
+
+        function savePhotos() {
+            try {
+                localStorage.setItem(STORAGE_KEY_PHOTOS, JSON.stringify(photos));
+            } catch (e) {
+                showToast('မှတ်ဉာဏ်ပြည့်နေပါသည် (ပုံအရွယ်အစားကြီးလွန်းနိုင်ပါသည်)', '⚠️');
+            }
+        }
+
+        // --- Toast Notification ---
+        let toastTimer;
+        function showToast(msg, icon = '✨') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // --- 1. Preloader Logic (5 Seconds) ---
+        function initPreloader() {
+            const bubbleContainer = document.getElementById('bubble-container');
+            const colors = ['rgba(253,164,184,0.35)', 'rgba(216,197,255,0.4)', 'rgba(254,243,199,0.5)', 'rgba(255,255,255,0.6)'];
+            for (let i = 0; i < 18; i++) {
+                const b = document.createElement('div');
+                b.className = 'bubble';
+                const size = Math.random() * 45 + 15;
+                b.style.width = `${size}px`;
+                b.style.height = `${size}px`;
+                b.style.left = `${Math.random() * 100}%`;
+                b.style.background = colors[Math.floor(Math.random() * colors.length)];
+                b.style.animationDuration = `${Math.random() * 5 + 4}s`;
+                b.style.animationDelay = `${Math.random() * 2}s`;
+                bubbleContainer.appendChild(b);
+            }
+
+            const progressBar = document.getElementById('progress-bar');
+            const preloader = document.getElementById('preloader');
+            const app = document.getElementById('app');
+            let elapsed = 0;
+            const totalDuration = 5000;
+            let dismissed = false;
+
+            function finishPreloader() {
+                if (dismissed) return;
+                dismissed = true;
+                clearInterval(timer);
+                preloader.style.opacity = '0';
+                setTimeout(() => {
+                    preloader.style.display = 'none';
+                    app.classList.remove('opacity-0');
+                }, 700);
+            }
+
+            const timer = setInterval(() => {
+                elapsed += 100;
+                const pct = Math.min((elapsed / totalDuration) * 100, 100);
+                progressBar.style.width = `${pct}%`;
+                if (elapsed >= totalDuration) finishPreloader();
+            }, 100);
+
+            document.getElementById('skip-btn').addEventListener('click', finishPreloader);
+        }
+
+        // --- Render Gallery ---
+        function monthLabel(m) {
+            const map = { '1': '၁ လသား', '2': '၂ လသား', '3': '၃ လသား', '4': '၄ လသား', '5': '၅ လသား' };
+            return map[String(m)] || `${m} လသား`;
+        }
+
+        function updateTotalHearts() {
+            const total = photos.reduce((sum, p) => sum + (p.hearts || 0), 0);
+            document.getElementById('total-hearts').textContent = total;
+        }
+
+        function renderGallery() {
+            const grid = document.getElementById('gallery-grid');
+            const emptyState = document.getElementById('empty-state');
+            filteredPhotos = currentFilter === 'all' ? photos : photos.filter(p => String(p.month) === String(currentFilter));
+
+            updateTotalHearts();
+
+            if (filteredPhotos.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filteredPhotos.map((p, idx) => `
+                <article class="polaroid-card rounded-3xl p-3 pb-4 flex flex-col fade-in-card" style="animation-delay: ${idx * 60}ms">
+                    <div class="relative rounded-2xl overflow-hidden bg-blush-50 aspect-[4/3] cursor-pointer group" onclick="openLightbox(${idx})">
+                        <img src="${p.image}" alt="${p.title}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                        <span class="absolute top-2.5 left-2.5 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-blush-500 text-xs font-semibold shadow-sm">
+                            ${monthLabel(p.month)}
+                        </span>
+                        ${!p.isDefault ? `
+                        <button onclick="event.stopPropagation(); deletePhoto('${p.id}')" title="ဖျက်မည်" class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 hover:bg-red-500 hover:text-white text-gray-500 flex items-center justify-center text-xs shadow-sm transition">
+                            🗑️
+                        </button>` : ''}
+                    </div>
+                    <div class="pt-3.5 px-1.5 flex-1 flex flex-col">
+                        <h3 class="font-bold text-gray-800 text-base leading-snug mb-1 cursor-pointer hover:text-blush-500 transition" onclick="openLightbox(${idx})">
+                            ${p.title}
+                        </h3>
+                        <p class="text-xs text-warmgold font-medium mb-2">${p.date || ''}</p>
+                        <p class="text-sm text-gray-600 line-clamp-2 leading-relaxed mb-4 flex-1">
+                            ${p.caption || ''}
+                        </p>
+                        <div class="flex items-center justify-between pt-2 border-t border-blush-50">
+                            <button onclick="likePhoto('${p.id}', this)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blush-50 hover:bg-blush-100 text-blush-500 text-xs font-semibold transition active:scale-95">
+                                <span class="heart-icon text-sm">❤️</span>
+                                <span>အသည်းပေးမယ် (${p.hearts || 0})</span>
+                            </button>
+                            <button onclick="openLightbox(${idx})" class="text-xs text-gray-400 hover:text-blush-500 font-medium transition">
+                                အကြီးကြည့်မည် ➔
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // --- Heart Reaction ---
+        function likePhoto(id, btn) {
+            const target = photos.find(p => p.id === id);
+            if (!target) return;
+            target.hearts = (target.hearts || 0) + 1;
+            savePhotos();
+
+            const icon = btn.querySelector('.heart-icon');
+            icon.classList.remove('heart-pop');
+            void icon.offsetWidth;
+            icon.classList.add('heart-pop');
+
+            btn.querySelector('span:last-child').textContent = `အသည်းပေးမယ် (${target.hearts})`;
+            updateTotalHearts();
+        }
+
+        // --- Delete Photo ---
+        function deletePhoto(id) {
+            photos = photos.filter(p => p.id !== id);
+            savePhotos();
+            renderGallery();
+            showToast('ဓာတ်ပုံကို ဖျက်ပြီးပါပြီ', '🗑️');
+        }
+
+        // --- Filter Tabs ---
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.filter-tab').forEach(t => {
+                    t.classList.remove('bg-blush-500', 'text-white');
+                    t.classList.add('bg-white', 'text-gray-600');
+                });
+                tab.classList.remove('bg-white', 'text-gray-600');
+                tab.classList.add('bg-blush-500', 'text-white');
+                currentFilter = tab.dataset.filter;
+                renderGallery();
+            });
+        });
+
+        // --- Add Photo Modal ---
+        const addModal = document.getElementById('add-modal');
+        let uploadedBase64 = '';
+
+        function openAddModal() {
+            addModal.classList.remove('hidden');
+            addModal.classList.add('flex');
+        }
+        function closeAddModal() {
+            addModal.classList.add('hidden');
+            addModal.classList.remove('flex');
+            document.getElementById('add-photo-form').reset();
+            document.getElementById('upload-preview').classList.add('hidden');
+            document.getElementById('upload-placeholder').classList.remove('hidden');
+            uploadedBase64 = '';
+        }
+        document.getElementById('open-add-modal-btn').addEventListener('click', openAddModal);
+
+        document.getElementById('photo-file-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                uploadedBase64 = ev.target.result;
+                const preview = document.getElementById('upload-preview');
+                preview.src = uploadedBase64;
+                preview.classList.remove('hidden');
+                document.getElementById('upload-placeholder').classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('add-photo-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!uploadedBase64) {
+                showToast('ကျေးဇူးပြု၍ ဓာတ်ပုံတစ်ပုံ အရင်ရွေးချယ်ပါ', '📸');
+                return;
+            }
+            const newPhoto = {
+                id: 'user-' + Date.now(),
+                month: document.getElementById('photo-month').value,
+                title: document.getElementById('photo-title').value.trim(),
+                date: document.getElementById('photo-date').value.trim() || `${monthLabel(document.getElementById('photo-month').value)} အမှတ်တရ`,
+                caption: document.getElementById('photo-caption').value.trim(),
+                image: uploadedBase64,
+                hearts: 1,
+                isDefault: false
+            };
+            photos.unshift(newPhoto);
+            savePhotos();
+            closeAddModal();
+            renderGallery();
+            triggerConfetti();
+            showToast('ဓာတ်ပုံအသစ်ကို အယ်လ်ဘမ်ထဲ သိမ်းဆည်းပြီးပါပြီ ❤️', '🎉');
+        });
+
+        // --- 6. Lightbox ---
+        const lightbox = document.getElementById('lightbox');
+        function openLightbox(idx) {
+            currentLightboxIndex = idx;
+            updateLightboxContent();
+            lightbox.classList.remove('hidden');
+            lightbox.classList.add('flex');
+        }
+        function closeLightbox() {
+            lightbox.classList.add('hidden');
+            lightbox.classList.remove('flex');
+        }
+        function updateLightboxContent() {
+            const p = filteredPhotos[currentLightboxIndex];
+            if (!p) return;
+            document.getElementById('lightbox-img').src = p.image;
+            document.getElementById('lightbox-badge').textContent = monthLabel(p.month);
+            document.getElementById('lightbox-date').textContent = p.date || '';
+            document.getElementById('lightbox-title').textContent = p.title;
+            document.getElementById('lightbox-caption').textContent = p.caption || '';
+        }
+        document.getElementById('lightbox-prev').addEventListener('click', () => {
+            currentLightboxIndex = (currentLightboxIndex - 1 + filteredPhotos.length) % filteredPhotos.length;
+            updateLightboxContent();
+        });
+        document.getElementById('lightbox-next').addEventListener('click', () => {
+            currentLightboxIndex = (currentLightboxIndex + 1) % filteredPhotos.length;
+            updateLightboxContent();
+        });
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+
+        // --- 7. Dad's Letter Edit/Save ---
+        const letterView = document.getElementById('letter-view');
+        const letterTextarea = document.getElementById('letter-textarea');
+        const editBtn = document.getElementById('edit-letter-btn');
+        const saveBtn = document.getElementById('save-letter-btn');
+        const cancelBtn = document.getElementById('cancel-letter-btn');
+
+        editBtn.addEventListener('click', () => {
+            letterTextarea.value = letterView.textContent;
+            letterView.classList.add('hidden');
+            letterTextarea.classList.remove('hidden');
+            editBtn.classList.add('hidden');
+            saveBtn.classList.remove('hidden');
+            cancelBtn.classList.remove('hidden');
+        });
+        cancelBtn.addEventListener('click', () => {
+            letterView.classList.remove('hidden');
+            letterTextarea.classList.add('hidden');
+            editBtn.classList.remove('hidden');
+            saveBtn.classList.add('hidden');
+            cancelBtn.classList.add('hidden');
+        });
+        saveBtn.addEventListener('click', () => {
+            const updated = letterTextarea.value.trim();
+            if (!updated) return;
+            localStorage.setItem(STORAGE_KEY_LETTER, updated);
+            letterView.textContent = updated;
+            letterView.classList.remove('hidden');
+            letterTextarea.classList.add('hidden');
+            editBtn.classList.remove('hidden');
+            saveBtn.classList.add('hidden');
+            cancelBtn.classList.add('hidden');
+            showToast('ဖေဖေ့ရဲ့ အမှတ်တရစာလေးကို သိမ်းဆည်းပြီးပါပြီ 💌', '✅');
+        });
+
+        // --- Confetti Animation ---
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const ctx = confettiCanvas.getContext('2d');
+        let confettiPieces = [];
+        let confettiAnimId = null;
+
+        function resizeCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function triggerConfetti() {
+            const colors = ['#fb7192', '#fda4b8', '#d8c5ff', '#facc15', '#34d399', '#60a5fa'];
+            for (let i = 0; i < 90; i++) {
+                confettiPieces.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: -20 - Math.random() * 100,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedY: Math.random() * 3.5 + 2,
+                    speedX: Math.random() * 2 - 1,
+                    rotation: Math.random() * 360,
+                    rotSpeed: Math.random() * 6 - 3
+                });
+            }
+            if (!confettiAnimId) animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiPieces.forEach((p, i) => {
+                p.y += p.speedY;
+                p.x += p.speedX;
+                p.rotation += p.rotSpeed;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+                if (p.y > confettiCanvas.height + 20) confettiPieces.splice(i, 1);
+            });
+            if (confettiPieces.length > 0) {
+                confettiAnimId = requestAnimationFrame(animateConfetti);
+            } else {
+                confettiAnimId = null;
+            }
+        }
+        document.getElementById('confetti-btn').addEventListener('click', () => {
+            triggerConfetti();
+            showToast('သမီးလေး ဇူးဇူး ၅ လပြည့် မွေးနေ့ပျော်ရွှင်ပါစေ 🎊', '🎂');
+        });
+
+        // --- 8. Gentle Web Audio Lullaby Chime (Local, no external audio) ---
+        let audioCtx = null;
+        let lullabyInterval = null;
+        let isPlaying = false;
+        const notes = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 392.00]; // Soft C-major arpeggio
+        let noteIdx = 0;
+
+        function playChime() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(notes[noteIdx % notes.length], audioCtx.currentTime);
+            noteIdx++;
+
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.4);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 1.5);
+        }
+
+        document.getElementById('music-toggle').addEventListener('click', () => {
+            if (!isPlaying) {
+                audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                isPlaying = true;
+                playChime();
+                lullabyInterval = setInterval(playChime, 1100);
+                document.getElementById('music-icon').textContent = '🎵';
+                document.getElementById('music-label').textContent = 'တေးသံ ဖွင့်ထားသည်';
+                showToast('အိပ်မွေ့ချတေးသံလေး ဖွင့်လိုက်ပါပြီ', '🎵');
+            } else {
+                isPlaying = false;
+                clearInterval(lullabyInterval);
+                document.getElementById('music-icon').textContent = '🔇';
+                document.getElementById('music-label').textContent = 'တေးသံ ပိတ်ထားသည်';
+            }
+        });
+
+        // --- Init ---
+        window.onload = function () {
+            loadData();
+            renderGallery();
+            initPreloader();
+        };
+    </script>
+</body>
+</html>
